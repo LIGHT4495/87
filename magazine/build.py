@@ -179,50 +179,58 @@ def order_photos(photos: list[Photo]) -> list[Photo]:
 
 # ---------------------------------------------------------------- HTML
 CSS = """
-:root{--ink:#1d2433;--paper:#fbf8f1;--accent:#c8872b;--navy:#16284a;--mute:#6b7280}
+:root{--paper:#f8f1df;--paper2:#efe3c6;--card:#fffaf0;--ink:#3b3226;--green:#2f5d2a;--leaf:#6a9a45;--brown:#8a5a2b;--accent:#c0501f;--line:#cfa972;--mute:#7a6a55}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:var(--paper);color:var(--ink);line-height:1.8;
- font-family:"Noto Serif KR","Nanum Myeongjo","Apple SD Gothic Neo","Malgun Gothic",serif;word-break:keep-all}
+body{margin:0;color:var(--ink);line-height:1.85;counter-reset:pg;
+ background:radial-gradient(ellipse at top,#fcf7e8,var(--paper) 60%,#f1e6c8);
+ font-family:"Gowun Batang","Noto Serif KR","Nanum Myeongjo","Apple SD Gothic Neo","Malgun Gothic",serif;word-break:keep-all}
 a{color:inherit}img{display:block;max-width:100%;height:auto}
 .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
-.masthead{background:var(--navy);color:#fff;padding:14px 0}
-.masthead a{text-decoration:none;font-weight:700;letter-spacing:.04em}
-.cover{position:relative;min-height:88vh;display:flex;align-items:flex-end;color:#fff;background:var(--navy) center/cover no-repeat}
-.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(10,18,36,.82),rgba(10,18,36,.1) 60%)}
-.cover .wrap{position:relative;z-index:1;padding-bottom:56px}
-.cover .kicker{color:#ffd37a;letter-spacing:.2em;font-size:.9rem;margin:0 0 8px}
-.cover h1{font-size:clamp(2rem,6vw,4rem);line-height:1.2;margin:0 0 10px}
-.cover .sub{font-size:clamp(1rem,2.4vw,1.35rem);margin:0;opacity:.92}
-.intro{max-width:720px;margin:56px auto;padding:0 20px;font-size:1.1rem}
-.intro p:first-child::first-letter{font-size:3.2em;float:left;line-height:.9;padding:6px 10px 0 0;color:var(--accent)}
-.spread{margin:64px 0}
-.full{position:relative}
-.full img{width:100%;max-height:92vh;object-fit:cover}
-.full figcaption{max-width:720px;margin:20px auto 0;padding:0 20px}
-.split{display:grid;grid-template-columns:1.25fr 1fr;gap:36px;align-items:center}
-.split.rev{grid-template-columns:1fr 1.25fr}.split.rev figure{order:2}
-.split img{width:100%;border-radius:4px;box-shadow:0 10px 30px rgba(0,0,0,.15)}
-h2{font-size:1.6rem;line-height:1.35;margin:0 0 .5em;color:var(--navy)}
-h2::before{content:"";display:block;width:44px;height:4px;background:var(--accent);margin-bottom:14px}
+.masthead{background:var(--paper2);border-bottom:1px solid var(--line);padding:12px 0;text-align:center}
+.masthead a{text-decoration:none;font-weight:700;letter-spacing:.12em;color:var(--green)}
+.divider{display:flex;align-items:center;gap:12px;max-width:440px;margin:16px auto;color:var(--accent);font-size:.7rem}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+.cover{position:relative;min-height:92vh;text-align:center;color:var(--green);background:var(--paper2) center/cover no-repeat}
+.cover::before{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(250,244,226,.94),rgba(250,244,226,.6) 30%,rgba(250,244,226,0) 58%)}
+.cover::after{content:"";position:absolute;inset:14px;border:1px solid var(--accent);opacity:.65;pointer-events:none}
+.cover .wrap{position:relative;z-index:1;padding-top:72px}
+.cover h1{font-size:clamp(2.2rem,7vw,4.2rem);line-height:1.2;margin:0}
+.cover .sub{font-size:clamp(1rem,2.4vw,1.3rem);margin:0;color:var(--accent)}
+.cover .kicker{margin:6px 0 0;color:var(--brown);letter-spacing:.2em;font-size:.9rem}
+.intro{width:calc(100% - 40px);max-width:720px;margin:64px auto;padding:36px 40px;text-align:center;font-size:1.1rem;
+ background:rgba(255,252,242,.75);border:1px solid var(--line);outline:1px solid var(--line);outline-offset:6px}
+.intro::before{content:"“";display:block;font-size:3rem;line-height:.6;color:var(--accent)}
+.intro p{margin:0 0 .9em}
+.spread{margin:72px auto}
+.photo{margin:0}
+.photo img{width:100%;background:var(--card);border:8px solid var(--card);outline:1px solid var(--line);box-shadow:0 8px 24px rgba(90,60,20,.18)}
+.full{max-width:980px}
+.full figcaption{max-width:720px;margin:26px auto 0;text-align:center}
+.split{display:grid;grid-template-columns:1.25fr 1fr;gap:40px;align-items:center}
+.split.rev{grid-template-columns:1fr 1.25fr}.split.rev .photo{order:2}
+h2{font-size:1.65rem;line-height:1.35;margin:0 0 .6em;color:var(--green)}
+.feature h2::before{counter-increment:pg;content:counter(pg,decimal-leading-zero);display:block;color:var(--accent);font-size:.95rem;letter-spacing:.25em;margin-bottom:4px}
+.feature h2::after{content:"";display:block;width:56px;height:2px;background:var(--line);margin:12px 0 0}
+.full h2::after{margin:12px auto 0}
 .text p{margin:0 0 1em}
-.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
-.gallery a{display:block;overflow:hidden;border-radius:4px;aspect-ratio:4/3;background:#ddd}
+.gallery-title{text-align:center;color:var(--accent);letter-spacing:.3em;font-size:.85rem;margin-bottom:14px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.gallery a{display:block;overflow:hidden;aspect-ratio:4/3;background:var(--card);border:6px solid var(--card);outline:1px solid var(--line);box-shadow:0 4px 12px rgba(90,60,20,.15)}
 .gallery img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
 .gallery a:hover img{transform:scale(1.05)}
-.gallery-title{text-align:center;color:var(--mute);letter-spacing:.2em;font-size:.85rem;margin-bottom:14px}
-.issues{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:24px;margin:40px 0 64px}
-.card{text-decoration:none;background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.1);transition:transform .2s}
+.issues{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:26px;margin:40px 0 64px}
+.card{text-decoration:none;background:var(--card);padding:10px;border:1px solid var(--line);box-shadow:0 6px 18px rgba(90,60,20,.15);transition:transform .2s}
 .card:hover{transform:translateY(-4px)}
 .card img{width:100%;aspect-ratio:4/3;object-fit:cover}
-.card .meta{padding:14px 18px 18px}.card .slug{color:var(--accent);font-size:.85rem;letter-spacing:.1em}
-.card h3{margin:4px 0 0;font-size:1.2rem;color:var(--navy)}
-.hero{padding:56px 0 8px}.hero h1{margin:0;font-size:clamp(1.8rem,5vw,3rem);color:var(--navy)}
-.hero p{margin:6px 0 0;color:var(--mute)}
-.pager{display:flex;justify-content:space-between;gap:12px;margin:48px 0;font-size:.95rem}
-footer{background:var(--navy);color:#cbd5e1;padding:28px 0;text-align:center;font-size:.9rem}
-#lb{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out}
+.card .meta{padding:12px 8px 6px;text-align:center}.card .slug{color:var(--accent);font-size:.85rem;letter-spacing:.15em}
+.card h3{margin:4px 0 0;font-size:1.2rem;color:var(--green)}
+.hero{padding:56px 0 8px;text-align:center}.hero h1{margin:0;font-size:clamp(2rem,5vw,3.2rem);color:var(--green)}
+.hero p{margin:6px 0 0;color:var(--accent)}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:56px auto;font-size:.95rem;color:var(--brown)}
+footer{background:var(--paper2);border-top:1px solid var(--line);color:var(--green);padding:26px 0;text-align:center;font-size:.9rem}
+#lb{position:fixed;inset:0;background:rgba(30,22,10,.92);display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out}
 #lb.on{display:flex}#lb img{max-width:96vw;max-height:94vh}
-@media(max-width:760px){.split,.split.rev{grid-template-columns:1fr}.split.rev figure{order:0}.cover{min-height:75vh}}
+@media(max-width:760px){.split,.split.rev{grid-template-columns:1fr}.split.rev .photo{order:0}.cover{min-height:78vh}.intro{padding:28px 22px}}
 @media print{.masthead,.pager,footer,#lb{display:none}.cover{min-height:auto;height:60vh}.spread{break-inside:avoid}}
 """
 
@@ -246,6 +254,8 @@ def page(title: str, body: str, css_href: str, cfg: dict, depth: int, js: bool =
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
 <link rel="stylesheet" href="{css_href}">
 </head>
 <body>
@@ -285,19 +295,19 @@ def render_spreads(photos: list[Photo]) -> str:
         flush()
         w, h = p.size
         img = (
-            f'<figure><a href="{p.name}.jpg" data-zoom="{p.name}.jpg">'
+            f'<figure class="photo"><a href="{p.name}.jpg" data-zoom="{p.name}.jpg">'
             f'<img src="{p.name}.jpg" width="{w}" height="{h}" alt="{esc(p.title or p.name)}" loading="lazy"></a></figure>'
         )
         text = (f"<h2>{esc(p.title)}</h2>" if p.title else "") + paragraphs(p.body)
         kind = feature_no % 3  # 0: 와이드, 1: 좌사진, 2: 우사진
         if kind == 0 and w >= h:
             parts.append(
-                f'<section class="spread full">{img}<figcaption class="text">{text}</figcaption></section>'
+                f'<section class="spread wrap full feature">{img}<figcaption class="text">{text}</figcaption></section>'
             )
         else:
             rev = " rev" if kind == 2 else ""
             parts.append(
-                f'<section class="spread wrap"><div class="split{rev}">{img}<div class="text">{text}</div></div></section>'
+                f'<section class="spread wrap feature"><div class="split{rev}">{img}<div class="text">{text}</div></div></section>'
             )
         feature_no += 1
     flush()
@@ -309,9 +319,9 @@ def render_issue(issue: Issue, prev: Issue | None, nxt: Issue | None, cfg: dict)
     style = f' style="background-image:url(\'{cover_photo.name}.jpg\')"' if cover_photo else ""
     cover = (
         f'<section class="cover"{style}><div class="wrap">'
-        f'<p class="kicker">{esc(issue.slug)}</p><h1>{esc(issue.title)}</h1>'
+        f'<h1>{esc(issue.title)}</h1><div class="divider"><span>◆</span></div>'
         + (f'<p class="sub">{esc(issue.subtitle)}</p>' if issue.subtitle else "")
-        + "</div></section>"
+        + f'<p class="kicker">{esc(issue.slug)}</p></div></section>'
     )
     intro = f'<div class="intro">{paragraphs(issue.intro)}</div>' if issue.intro else ""
     # 표지 사진을 따로 지정하지 않았다면 첫 사진은 표지로만 쓰고 본문에서는 중복을 피하되, 글이 있으면 본문에도 둔다.
