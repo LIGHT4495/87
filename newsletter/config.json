@@ -1,0 +1,10 @@
+{
+  "org": "등대의집",
+  "site_base_url": "",
+  "max_photo_px": 1600,
+  "thumb_px": 400,
+  "blur_min_score": 25,
+  "dup_max_distance": 6,
+  "photos_per_issue_target": 8,
+  "max_photos_per_chapter": 2
+}

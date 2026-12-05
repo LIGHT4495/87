@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko" data-size="2" data-contrast="0">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>{{TITLE}} · {{ORG}}</title>
+<meta name="description" content="{{DESC}}">
+<meta property="og:type" content="article">
+<meta property="og:title" content="{{TITLE}}">
+<meta property="og:description" content="{{DESC}}">
+<meta property="og:image" content="{{OG_BASE}}img/og.jpg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="reader">
+<header class="top">
+  <div class="top-in">
+    <span class="brand"><span class="dot" aria-hidden="true"></span>{{ORG}} 소식지</span>
+    <div class="tools" role="group" aria-label="보기 설정">
+      <button type="button" id="sizeDown" aria-label="글자 작게">가−</button>
+      <button type="button" id="sizeUp" aria-label="글자 크게">가＋</button>
+      <button type="button" id="contrast" aria-pressed="false" aria-label="고대비 보기">대비</button>
+      <a class="btn-link" href="book.html">책으로 보기</a>
+    </div>
+  </div>
+  <div class="bar" aria-hidden="true"><i id="barFill"></i></div>
+</header>
+<main id="stage" tabindex="-1"></main>
+<nav class="bottom" aria-label="쪽 이동">
+  <button type="button" id="prev" class="nav">‹ 이전</button>
+  <span id="pos" aria-live="polite">1 / 1</span>
+  <button type="button" id="next" class="nav primary">다음 ›</button>
+</nav>
+<script id="issue-data" type="application/json">{{DATA_JSON}}</script>
+<script src="assets/common.js"></script>
+<script src="assets/reader.js"></script>
+</body>
+</html>

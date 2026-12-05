@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko" data-size="2" data-contrast="0">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>{{TITLE}} · 책으로 보기 · {{ORG}}</title>
+<meta name="description" content="{{DESC}}">
+<meta property="og:type" content="article">
+<meta property="og:title" content="{{TITLE}}">
+<meta property="og:description" content="{{DESC}}">
+<meta property="og:image" content="{{OG_BASE}}img/og.jpg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="bookview">
+<header class="top">
+  <div class="top-in">
+    <span class="brand"><span class="dot" aria-hidden="true"></span>{{ORG}} 소식지</span>
+    <div class="tools"><a class="btn-link" href="index.html">읽기 화면으로</a></div>
+  </div>
+</header>
+<main class="stage" id="bookStage">
+  <div id="book" aria-label="소식지 책 화면"></div>
+</main>
+<nav class="bottom" aria-label="쪽 넘김">
+  <button type="button" id="prev" class="nav">‹ 이전</button>
+  <span id="pos" aria-live="polite">1 / 1</span>
+  <button type="button" id="next" class="nav primary">다음 ›</button>
+</nav>
+<div id="measure" class="measure" aria-hidden="true"></div>
+<script id="issue-data" type="application/json">{{DATA_JSON}}</script>
+<script src="assets/page-flip.browser.js"></script>
+<script src="assets/common.js"></script>
+<script src="assets/book.js"></script>
+</body>
+</html>

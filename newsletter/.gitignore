@@ -1,0 +1,8 @@
+# 이용자 얼굴이 담긴 사진과 산출물은 저장소에 올리지 않습니다.
+issues/*/photos/
+issues/*/audio/
+issues/*/*.mp3
+dist/
+site/
+__pycache__/
+node_modules/
