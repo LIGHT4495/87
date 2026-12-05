@@ -12,7 +12,8 @@ img.t{width:110px;border-radius:6px}.shots img{width:230px;margin:4px;border:1px
 .box{display:inline-block;width:20px;height:20px;border:2px solid #1d3b63;border-radius:4px}
 @media print{.shots{display:none}}"""
 
-STATUS = {"ok": ("사용 가능", "ok"), "blurry": ("흐림 의심 — 제외", "warn"), "duplicate": ("비슷한 사진 — 제외", "warn")}
+from . import photos as _P
+STATUS = {k: (v, "ok" if k == "ok" else "warn") for k, v in _P.STATUS_TEXT.items()}
 
 
 def _page(title, body):

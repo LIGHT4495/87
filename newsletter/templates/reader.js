@@ -7,8 +7,25 @@
 
   function figure(ph, eager) {
     return h('figure', {},
-      h('img', { src: ph.src, alt: ph.caption || '행사 사진', width: ph.w, height: ph.h, loading: eager ? 'eager' : 'lazy' }),
+      h('img', { src: ph.src, alt: ph.event || ph.caption || '행사 사진', width: ph.w, height: ph.h, loading: eager ? 'eager' : 'lazy' }),
       ph.caption ? h('figcaption', {}, ph.caption) : null);
+  }
+
+  /* 사진이 여러 장이면 격자로, 누르면 크게 보기 */
+  function gallery(ch, first) {
+    if (ch.photos.length <= 1) return ch.photos.map(p => figure(p, first));
+    const labels = [...new Set(ch.photos.map(p => p.event || p.caption).filter(Boolean))].join(' · ');
+    const grid = h('div', { class: 'gallery' }, ch.photos.map((p, k) => h('button', {
+      type: 'button', class: 'gcell', 'aria-label': (p.event || '사진') + ' 크게 보기', onclick: () => zoom(p) },
+      h('img', { src: p.thumb || p.src, alt: p.event || p.caption || '행사 사진', loading: first && k < 4 ? 'eager' : 'lazy' }))));
+    return [grid, labels ? h('p', { class: 'glabels' }, labels) : null];
+  }
+  function zoom(p) {
+    const ov = h('div', { class: 'zoom', role: 'dialog', 'aria-label': '사진 크게 보기', tabindex: '-1', onclick: () => ov.remove() },
+      h('img', { src: p.src, alt: p.event || '' }),
+      h('button', { type: 'button', class: 'zclose', 'aria-label': '닫기' }, '닫기 ✕'));
+    document.body.append(ov);
+    ov.focus();
   }
 
   function listen(ch) {
@@ -38,8 +55,9 @@
     steps.push(h('section', { class: 'step chapter', 'aria-label': ch.title },
       h('p', { class: 'kicker' }, `${i + 1} / ${data.chapters.length}`),
       h('h2', {}, ch.title),
-      ch.photos.map((p, k) => figure(p, i === 0 && k === 0)),
-      ch.paragraphs.map(t => h('p', { class: 'body' }, t)),
+      ch.photos.length > 1 ? ch.paragraphs.map(t => h('p', { class: 'body' }, t)) : null,
+      gallery(ch, i === 0),
+      ch.photos.length > 1 ? null : ch.paragraphs.map(t => h('p', { class: 'body' }, t)),
       listen(ch)));
   });
 

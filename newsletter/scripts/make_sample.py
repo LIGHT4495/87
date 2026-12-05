@@ -71,3 +71,60 @@ scene(5).save(PH / "IMG_012_연사.jpg", quality=84)  # IMG_005 와 중복
 후원자·자원봉사자·보호자 여러분께 드리는 감사 인사를 이곳에 적게 됩니다.
 """, encoding="utf-8")
 print("샘플 생성:", OUT)
+
+
+# ---- 행사 폴더형 샘플 (python scripts/make_sample.py --events) ----
+import json
+import sys
+
+if "--events" in sys.argv:
+    OUT2 = ROOT / "issues" / "샘플행사"
+    events = {  # 폴더 이름: (사진 수, 흐린 수, 연사 수, 어두운 수)
+        "2026.10.26 에버랜드": (14, 2, 2, 0),
+        "26.10.24 피노카페(홍길동, 김아무개)": (8, 1, 1, 0),
+        "2026.11.07 삽교천 나들이": (12, 1, 2, 1),
+        "2026.11.14 음악동아리": (9, 0, 1, 0),
+        "2026.11.23 먹깨비": (7, 1, 0, 0),
+        "2026.11.10 곽민수 이용인 긴급사례회의": (4, 0, 0, 0),
+        "행복누림배움터 사진모음": (5, 0, 0, 0),
+        "2026.12.01 새로운행사": (4, 0, 0, 0),
+    }
+    seed = 100
+    for name, (n, nb, nd, ndark) in events.items():
+        d = OUT2 / "photos" / name
+        d.mkdir(parents=True, exist_ok=True)
+        for i in range(n):
+            seed += 1
+            img = scene(seed)
+            if i < nb:
+                img = img.filter(ImageFilter.GaussianBlur(14))
+            elif nb <= i < nb + ndark:
+                from PIL import ImageEnhance
+                img = ImageEnhance.Brightness(img).enhance(0.1)
+            img.save(d / f"KakaoTalk_{i:02d}.jpg", quality=88)
+            if nb + ndark <= i < nb + ndark + nd:  # 직전 사진과 거의 같은 연사
+                img.save(d / f"KakaoTalk_{i:02d}_연사.jpg", quality=80)
+    (OUT2 / "섹션.json").write_text(json.dumps({
+        "sections": [
+            {"title": "함께해서 행복한 우리", "target": 12, "events": ["에버랜드", "삽교천"]},
+            {"title": "동아리활동", "target": 8, "events": ["음악동아리", "먹깨비"]},
+            {"title": "슬기로운 자립생활", "target": 4, "events": ["피노카페"]},
+        ],
+        "exclude": ["긴급사례회의"], "hold": ["행복누림배움터"]}, ensure_ascii=False, indent=2), encoding="utf-8")
+    (OUT2 / "원고.md").write_text("""---
+호: 2099-Q1
+제목: 샘플 등대매거진
+부제: 행사 폴더형 연습 호 — 가상의 내용입니다
+발행일: 2099년 1월 5일
+---
+
+# 함께해서 행복한 우리
+나들이 사진이 여러 장일 때 쪽당 최대 8장 격자로 배치되는지 확인하는 샘플입니다.
+
+# 동아리활동
+먹고 노래한 시간을 담았다는 가상의 설정입니다.
+
+# 슬기로운 자립생활
+사진이 적은 섹션도 어색하지 않은지 확인합니다.
+""", encoding="utf-8")
+    print("행사 폴더형 샘플 생성:", OUT2)

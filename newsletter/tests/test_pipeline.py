@@ -50,3 +50,47 @@ class PhotoTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CurateTest(unittest.TestCase):
+    def test_event_date(self):
+        from pipeline import curate
+        self.assertEqual(curate.event_date("2026.11.07 삽교천 나들이"), (11, 7))
+        self.assertEqual(curate.event_date("26.10.24 피노카페(홍길동)"), (10, 24))
+        self.assertEqual(curate.event_date("2026.11 22. 쥬쥬핑 실내동물원"), (11, 22))
+        self.assertEqual(curate.event_date("2026.10.10월 레크레이션 활동"), (10, 10))
+        self.assertEqual(curate.event_date("0.사진동아리 사진"), (99, 99))
+
+    def test_allocate_hits_total_and_limits(self):
+        from pipeline import curate
+        n = curate.allocate(16, [40, 10, 4, 30], 2, 8)
+        self.assertEqual(sum(n), 16)
+        self.assertTrue(all(x <= 8 for x in n))
+        self.assertTrue(all(x >= 2 for x in n))
+        self.assertEqual(curate.allocate(10, [3, 2], 2, 8), [3, 2])  # 후보가 모자라면 있는 만큼
+
+    def test_end_to_end_on_event_sample(self):
+        import subprocess
+        from pipeline import curate
+        root = ROOT / "issues" / "샘플행사"
+        if not (root / "photos").exists():
+            subprocess.run([sys.executable, str(ROOT / "scripts" / "make_sample.py"), "--events"], check=True)
+        items = photos.analyze(root / "photos", CFG)
+        sel, summary = curate.curate(items, curate.load_sections(root / "섹션.json"), CFG)
+        self.assertIn("2026.11.10 곽민수 이용인 긴급사례회의", sel["excluded"])
+        self.assertIn("행복누림배움터 사진모음", sel["hold"])
+        self.assertIn("2026.12.01 새로운행사", sel["unassigned"])
+        sec = {s["title"]: s for s in sel["sections"]}
+        self.assertEqual(len(sec["함께해서 행복한 우리"]["photos"]), 12)
+        chosen = {p["file"] for s in sel["sections"] for p in s["photos"]}
+        bad = {i["file"] for i in items if i["status"] != "ok"}
+        self.assertFalse(chosen & bad)  # 흐림·중복·어두운 사진은 고르지 않는다
+
+    def test_overrides(self):
+        from pipeline import curate
+        root = ROOT / "issues" / "샘플행사"
+        items = photos.analyze(root / "photos", CFG)
+        sel, _ = curate.curate(items, curate.load_sections(root / "섹션.json"), CFG)
+        first = sel["sections"][1]["photos"][0]["file"]
+        sel2, _ = curate.curate(items, curate.load_sections(root / "섹션.json"), CFG, ([], [first]))
+        self.assertNotIn(first, {p["file"] for s in sel2["sections"] for p in s["photos"]})

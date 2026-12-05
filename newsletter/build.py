@@ -25,24 +25,32 @@ def log(msg):
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):  # 윈도우 콘솔에서도 한글이 깨지지 않게
+        try:
+            stream.reconfigure(errors="replace")
+        except Exception:
+            pass
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("issue", help="issues/ 아래 폴더 이름")
     ap.add_argument("--issues-dir", default=str(ROOT / "issues"))
     ap.add_argument("--out", default=str(ROOT / "dist"))
+    ap.add_argument("--photos", help="사진 폴더 위치(기본: issues/<호>/photos). 10월·11월 사진첩을 한 폴더에 모아 지정")
     ap.add_argument("--no-check", action="store_true", help="자동 화면 점검(Playwright) 생략")
     args = ap.parse_args()
 
     cfg = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
     src = Path(args.issues_dir) / args.issue
     ms = src / "원고.md"
-    pdir = src / "photos"
+    pdir = Path(args.photos) if args.photos else src / "photos"
     if not ms.exists() or not pdir.is_dir():
         sys.exit(f"'{src}' 안에 원고.md 와 photos/ 폴더가 필요합니다.")
 
     dist = Path(args.out) / args.issue
     web = dist / "web"
-    if dist.exists():
-        shutil.rmtree(dist)
+    if dist.exists():  # 선별 폴더(사진표)는 select.py 의 산출물이므로 남겨 둡니다.
+        for child in dist.iterdir():
+            if child.name != "선별":
+                shutil.rmtree(child) if child.is_dir() else child.unlink()
     web.mkdir(parents=True)
 
     log("① 자료 읽기")
@@ -52,8 +60,23 @@ def main():
     log(f"   챕터 {len(chapters)}개")
 
     log("② 사진 선별")
-    analyzed = photos.analyze(pdir, cfg)
-    warnings += photos.select(chapters, analyzed, cfg)
+    sel = {}
+    sel_path = src / "selection.json"
+    if sel_path.exists():
+        sel = json.loads(sel_path.read_text(encoding="utf-8"))
+        by_title = {c["title"]: c for c in chapters}
+        for sec in sel.get("sections", []):
+            ch = by_title.get(sec["title"])
+            if ch is None:
+                warnings.append(f"선별 결과에 있는 섹션 '{sec['title']}' 이(가) 원고.md 에 없어 맨 끝에 추가했습니다.")
+                ch = {"title": sec["title"], "photos": [], "paragraphs": []}
+                chapters.append(ch)
+            ch["photos"] = ch["photos"] + [{"caption": "", "file": p["file"], "event": p["event"], "date": p.get("date", "")}
+                                          for p in sec["photos"]]
+        log(f"   선별 결과 사용: {sel_path.name} (python select.py 로 만든 파일)")
+    needed = {ph["file"] for c in chapters for ph in c["photos"]}
+    analyzed = photos.analyze(pdir, cfg, only=needed)
+    warnings += photos.select(chapters, analyzed, cfg, auto_fill=not sel)
     cover, names = photos.export(chapters, analyzed, pdir, web / "img", cfg, meta.get("표지"))
     where = {}
     for i, ch in enumerate(chapters, 1):
@@ -62,15 +85,8 @@ def main():
     for a in analyzed:
         a["_where"] = where.get(a["file"], "")
         a["_thumb"] = f"img/t_{names[a['file']]}.jpg" if a["file"] in names else ""
-        if a["_thumb"] == "":
-            # 사용하지 않은 사진도 리포트에 보이도록 작은 썸네일 생성
-            from PIL import Image
-            im = photos._open(a["path"])
-            tn = f"img/t_x_{Path(a['file']).stem}.jpg"
-            photos._save(im, web / tn, cfg["thumb_px"], q=70)
-            a["_thumb"] = tn
     used = sum(1 for a in analyzed if a["used"])
-    log(f"   후보 {len(analyzed)}장 → 제외 {sum(1 for a in analyzed if a['status'] != 'ok')}장, 사용 {used}장")
+    log(f"   사용 사진 {used}장 (원고에 직접 지정했거나 선별 결과에서 가져온 사진)")
 
     log("③ 챕터 구성 · 이중 화면 생성")
     audio_dir = src / "audio"

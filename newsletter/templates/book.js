@@ -54,7 +54,7 @@
     }
     if (cur.length) pages.push(cur);
     box.remove();
-    return pages.length ? pages : [[]];
+    return pages;
   }
 
   const pages = [];
@@ -67,19 +67,35 @@
         h('h1', {}, data.title),
         data.subtitle ? h('p', { class: 'sub' }, data.subtitle) : null)), true));
 
+  const PER_PAGE = 8;
+  const labels = ps => [...new Set(ps.map(p => p.event || p.caption).filter(Boolean))].join(' · ');
+
   data.chapters.forEach((ch, i) => {
+    // 첫 문단이 짧으면 사진 쪽 머리말(lead)로 쓰고, 나머지는 글 쪽으로
+    let paras = ch.paragraphs.slice(), lead = '';
+    if (paras.length && paras[0].length <= 90) lead = paras.shift();
     const n = ch.photos.length;
-    pages.push(pageShell(h('div', { class: 'sheet photo-sheet' },
-      h('p', { class: 'chno' }, (ORD[i] || (i + 1) + '번째') + ' 이야기'),
-      h('h2', {}, ch.title),
-      h('div', { class: 'photos n' + n },
-        ch.photos.map(p => h('img', { src: p.src, alt: p.caption || '행사 사진' }))),
-      ch.photos.some(p => p.caption) ? h('p', { class: 'cap' }, ch.photos.map(p => p.caption).filter(Boolean).join(' · ')) : null)));
-    paginate(ch).forEach(paras => {
-      pages.push(pageShell(h('div', { class: 'sheet text-sheet' },
-        h('p', { class: 'runhead' }, ch.title),
-        h('div', { class: 'page-body' }, paras.map(t => h('p', {}, t))))));
-    });
+    const nPages = Math.max(1, Math.ceil(n / PER_PAGE));
+    const size = Math.ceil(n / nPages) || 0;
+    for (let k = 0; k < nPages; k++) {
+      const chunk = ch.photos.slice(k * size, (k + 1) * size);
+      const cap = labels(chunk);
+      pages.push(pageShell(h('div', { class: 'sheet photo-sheet' },
+        h('p', { class: 'chno' }, k === 0 ? (ORD[i] || (i + 1) + '번째') + ' 이야기' : '계속'),
+        h('h2', {}, ch.title),
+        k === 0 && lead ? h('p', { class: 'lead' }, lead) : null,
+        chunk.length ? h('div', { class: 'photos n' + chunk.length },
+          chunk.map(p => h('div', { class: 'cell' }, h('img', { src: p.src, alt: p.event || p.caption || '행사 사진' })))) : null,
+        cap ? h('p', { class: 'cap' }, cap) : null)));
+    }
+    if (paras.length) {
+      const ext = Object.assign({}, ch, { paragraphs: paras });
+      paginate(ext).forEach(ps => {
+        pages.push(pageShell(h('div', { class: 'sheet text-sheet' },
+          h('p', { class: 'runhead' }, ch.title),
+          h('div', { class: 'page-body' }, ps.map(t => h('p', {}, t))))));
+      });
+    }
   });
 
   /* 짝수 쪽으로 맞추고 뒤표지 */

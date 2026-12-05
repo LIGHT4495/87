@@ -3,17 +3,56 @@
 사진 폴더와 원고 한 장으로 **읽기 화면 + 책 넘김 화면**을 함께 만들고, 승인용 압축 파일까지 한 번에 내놓는 파이프라인입니다.
 
 ```
-issues/2026-12/            ← 월별 자료 폴더 (Drive에서 내려받아 넣기)
+issues/2026-12/            ← 호별 자료 폴더 (Drive에서 내려받아 넣기)
   원고.md                   원고 (형식은 아래)
-  photos/                   행사 사진 (후보 20~30장이면 충분)
+  photos/<행사 폴더>/       행사 사진 (또는 photos/ 바로 아래에 사진 — 단일 폴더형)
+  섹션.json                 행사 → 섹션 배치 (select.py 사용 시)
   audio/01.mp3 …            (선택) 챕터별 내레이션. 없으면 기기 음성으로 대체
   배경음악.mp3              (선택) 폴더 바로 아래의 mp3 한 개
 
+python select.py 2026-12    → 행사별 사진 선별 + 사진표.html   (사진이 많을 때)
 python build.py 2026-12     → dist/2026-12/미리보기_2026-12.zip   (국장님·원장님 승인용)
 python publish.py 2026-12   → site/ (승인 후 발행용 폴더) + 문자문구.txt
 ```
 
-## 처음 써보기
+## 4분기 소식지 작업 순서 (행사 폴더형)
+
+한 쪽에 사진 6~8장이 들어가는 지난호(등대매거진 87호) 방식입니다. 행사 폴더 단위로 사진을 걸러 섹션에 배분합니다.
+
+**0. 준비 (한 번)**
+```
+pip install -r requirements.txt      # 파이썬 3.10 이상. 윈도우는 py -m pip install -r requirements.txt
+```
+10월·11월 사진첩의 행사 폴더들을 `issues/2026-4Q/photos/` 아래에 모읍니다. 폴더 구조는 `photos/<행사 폴더>/사진들` 이면 됩니다.
+(`photos/10월/…`, `photos/11월/…` 처럼 한 단계 더 있어도 됩니다.) Drive for desktop 으로 동기화한 폴더라면 `--photos 폴더경로`로 바로 가리켜도 됩니다.
+
+**1. 사진 선별**
+```
+python select.py 2026-4Q
+```
+행사 폴더마다 흐림·너무 어두움/밝음·낮은 해상도·비슷한 연사를 걸러 내고, 섹션별 목표 장수에 맞춰 행사별로 장수를 배분한 뒤
+**품질 + 다양성**(이미 고른 사진과 달라 보이는 것 우선)으로 대표 사진을 고릅니다.
+- 결과: `dist/2026-4Q/선별/사진표.html` (행사별 썸네일, 초록 ✓ = 선택), `issues/2026-4Q/selection.json`
+- 1,000장 규모도 1~2분 안팎입니다(JPEG 축소 디코딩 + 병렬 처리).
+
+**2. 사진표 확인 → 수정**
+사진표.html 에서 사진을 클릭하면 선택/해제가 바뀌고, 아래 상자에 `선별수정.txt` 내용이 만들어집니다.
+그 내용을 `issues/2026-4Q/선별수정.txt` 에 붙여넣고 `python select.py 2026-4Q` 를 다시 실행하면 반영됩니다(해제한 사진 자리는 다음 후보가 채웁니다).
+
+**3. 섹션 배치 조정 (`issues/2026-4Q/섹션.json`)**
+행사 폴더 이름에 키워드가 포함되면 그 섹션으로 갑니다. `exclude` = 쓰지 않을 행사, `hold` = 확인 후 결정할 행사, 사진표 맨 위에 "미배정 행사"가 뜨면 키워드를 추가하세요.
+
+**4. 원고 다듬기 (`issues/2026-4Q/원고.md`)** — `# 섹션 제목`이 섹션.json 의 title 과 같아야 사진이 연결됩니다. 첫 문단이 90자 이하면 책 화면의 사진 쪽 머리말이 됩니다.
+
+**5. 제작**
+```
+python build.py 2026-4Q      →  dist/2026-4Q/미리보기_2026-4Q.zip
+```
+책 화면은 한 쪽에 사진 최대 8장(섹션 사진이 많으면 여러 쪽으로 균등 분할)을 격자로 배치하고, 읽기 화면은 2열 사진 격자에 누르면 크게 보입니다.
+
+연습: `python scripts/make_sample.py --events && python select.py 샘플행사 && python build.py 샘플행사`
+
+## 처음 써보기 (단일 폴더형 샘플)
 
 ```bash
 pip install -r requirements.txt
@@ -49,7 +88,7 @@ python build.py 샘플호
 | 단계 | 하는 일 | 코드 |
 |---|---|---|
 | ① 자료 수집 | `issues/<호>/` 읽기, 원고 파싱 | `pipeline/manuscript.py` |
-| ② 사진 선별 | 흐림(라플라시안)·중복(dHash) 제거 → 챕터 배정 → 웹용 리사이즈 | `pipeline/photos.py` |
+| ② 사진 선별 | 흐림(라플라시안)·노출·해상도·중복(dHash) 판정 → 행사별 장수 배분 → 품질+다양성 선택 → 웹용 리사이즈 | `pipeline/photos.py`, `pipeline/curate.py`, `select.py` |
 | ③ 이중 화면 | issue.json 하나로 읽기·책 화면 렌더 | `pipeline/render.py`, `templates/` |
 | ④ 음성 | `audio/NN.mp3` 연결, 없으면 브라우저 한국어 음성 | `templates/reader.js` |
 | ⑤ 점검·승인·발행 | Playwright 점검 → zip → `publish.py` | `tools/check.mjs`, `pipeline/package.py`, `publish.py` |

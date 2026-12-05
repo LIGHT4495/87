@@ -76,7 +76,7 @@ for (const vp of [{ name: '모바일', w: 390, h: 844, mobile: true }, { name: '
       const body = clone.querySelector('.page-body');
       if (body && body.scrollHeight > body.clientHeight + 1) res.overflow.push(idx + 1);
       const ph = clone.querySelector('.photos');
-      if (ph && ph.clientHeight < 120) res.squeezed.push(idx + 1);
+      if (ph && (ph.clientHeight < 120 || [...ph.querySelectorAll('.cell')].some(c => c.clientHeight < 45))) res.squeezed.push(idx + 1);
       clone.querySelectorAll('h1,h2,p').forEach(e => { if (e.scrollWidth > e.clientWidth + 1) res.overflow.push(idx + 1); });
     });
     tmp.remove();
@@ -86,7 +86,7 @@ for (const vp of [{ name: '모바일', w: 390, h: 844, mobile: true }, { name: '
   if (bookRes) {
     stats.bookPages = bookRes.pages;
     [...new Set(bookRes.overflow)].forEach(p => add('error', `책 화면 · ${vp.name} · ${p}쪽`, '글이 쪽 밖으로 넘칩니다.'));
-    bookRes.squeezed.forEach(p => add('warn', `책 화면 · ${vp.name} · ${p}쪽`, '사진 영역이 너무 좁습니다(제목이 길어 사진이 눌림).'));
+    bookRes.squeezed.forEach(p => add('warn', `책 화면 · ${vp.name} · ${p}쪽`, '사진 영역이 너무 좁습니다(제목·머리말이 길어 사진이 눌림).'));
     [...new Set(bookRes.broken)].forEach(s => add('error', `책 화면 · ${vp.name}`, `이미지가 깨졌습니다: ${s}`));
     // 끝까지 넘겨 보기
     for (let i = 0; i < bookRes.pages + 1; i++) {
