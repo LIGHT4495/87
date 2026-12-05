@@ -57,6 +57,50 @@
     return pages;
   }
 
+  /* 블록(필요 물품 묶음, 이름 덩어리) 단위 쪽 나누기: 안 들어가면 다음 쪽으로 */
+  function paginateBlocks(ch, blocks) {
+    const box = h('div', { class: 'page-in', style: `width:${PAGE_W}px;height:${PAGE_H}px` },
+      h('div', { class: 'sheet text-sheet support-sheet' }, h('p', { class: 'runhead' }, ch.title), h('div', { class: 'page-body' })));
+    measure.append(box);
+    const body = box.querySelector('.page-body');
+    const pages = [];
+    let cur = [];
+    const render = list => { body.textContent = ''; list.forEach(b => body.append(b())); };
+    const fits = () => body.scrollHeight <= body.clientHeight + 1;
+    for (const b of blocks) {
+      render([...cur, b]);
+      if (fits() || !cur.length) { cur.push(b); continue; }
+      pages.push(cur); cur = [b];
+    }
+    if (cur.length) pages.push(cur);
+    box.remove();
+    return pages;
+  }
+
+  function supportBlocks(ch) {
+    const out = [];
+    if (ch.kind === 'wishlist') {
+      const w = ch.wishlist;
+      ch.paragraphs.forEach(t => out.push(() => h('p', { class: 'lead' }, t)));
+      w.groups.forEach(g => out.push(() => h('div', { class: 'wgroup' },
+        h('h3', {}, (g.icon ? g.icon + ' ' : '') + g.title), h('p', { class: 'items' }, g.items.join(' · ')))));
+      if (w.note) out.push(() => h('p', { class: 'wnote' }, w.note));
+      if (w.contact) out.push(() => h('p', { class: 'wcontact' }, w.contact));
+    } else {
+      const d = ch.donors;
+      ch.paragraphs.forEach(t => out.push(() => h('p', { class: 'lead' }, t)));
+      d.categories.forEach(c => {
+        for (let k = 0; k < c.names.length; k += 12) {
+          const part = c.names.slice(k, k + 12);
+          out.push(() => h('div', { class: 'dblock' },
+            k === 0 ? h('h3', {}, `${c.title} `, h('small', {}, `${c.names.length}`)) : null,
+            h('p', { class: 'names' }, part.map(n => h('span', { class: 'nm' }, n)))));
+        }
+      });
+    }
+    return out;
+  }
+
   const pages = [];
   /* 표지 */
   pages.push(pageShell(
@@ -71,6 +115,14 @@
   const labels = ps => [...new Set(ps.map(p => p.event || p.caption).filter(Boolean))].join(' · ');
 
   data.chapters.forEach((ch, i) => {
+    if ((ch.kind === 'wishlist' && ch.wishlist) || (ch.kind === 'donors' && ch.donors)) {
+      paginateBlocks(ch, supportBlocks(ch)).forEach(list => {
+        pages.push(pageShell(h('div', { class: 'sheet text-sheet support-sheet' },
+          h('p', { class: 'runhead' }, ch.title),
+          h('div', { class: 'page-body' }, list.map(b => b())))));
+      });
+      return;
+    }
     // 첫 문단이 짧으면 사진 쪽 머리말(lead)로 쓰고, 나머지는 글 쪽으로
     let paras = ch.paragraphs.slice(), lead = '';
     if (paras.length && paras[0].length <= 90) lead = paras.shift();

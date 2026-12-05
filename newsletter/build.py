@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 from pipeline import check as checker
-from pipeline import manuscript, package, photos, render
+from pipeline import manuscript, package, photos, render, support
 
 ROOT = Path(__file__).resolve().parent
 
@@ -58,6 +58,33 @@ def main():
     if not chapters:
         sys.exit("원고.md 에 챕터('# 제목')가 없습니다.")
     log(f"   챕터 {len(chapters)}개")
+
+    log("① -2 마음 더하기 · 후원자 명단")
+    wl = dn = None
+    donor_total = 0
+    if (src / "마음더하기.json").exists():
+        wl = support.load_wishlist(src / "마음더하기.json")
+    if (src / "후원자.csv").exists():
+        dn, w = support.load_donors(src / "후원자.csv", (wl or {}).get("donors", {}))
+        warnings += w
+        donor_total = dn["total"]
+        log(f"   후원자 {dn['total']}분(곳), 구분 {len(dn['categories'])}개, 게재 제외 {dn['skipped']}건")
+    for kind, data, default_title in (("wishlist", wl, "마음 더하기"), ("donors", dn, "마음 더하기 · 후원자 명단")):
+        marked = [c for c in chapters if c.get("kind") == kind]
+        if data is None:
+            for c in marked:
+                warnings.append(f"[{c['title']}] 에 필요한 {'마음더하기.json' if kind == 'wishlist' else '후원자.csv'} 파일이 없어 빈 페이지가 됩니다.")
+                chapters.remove(c)
+            continue
+        ch = marked[0] if marked else {"title": data.get("title") or default_title, "photos": [], "paragraphs": [], "kind": kind}
+        if not marked:
+            ch["title"] = default_title
+            chapters.append(ch)
+        ch["kind"] = kind
+        ch[kind] = data
+        if not ch["paragraphs"]:
+            ch["paragraphs"] = [data["intro"] if kind == "wishlist" else data["thanks"]]
+        log(f"   {ch['title']}: {'필요 물품 ' + str(len(data['groups'])) + '묶음' if kind == 'wishlist' else '명단 ' + str(data['total']) + '명'}")
 
     log("② 사진 선별")
     sel = {}
@@ -129,7 +156,7 @@ def main():
                 log(f"   - [{p['level']}] {p['where']}: {p['msg']}")
 
     report = package.report_html(issue["title"], analyzed, warnings, check, dist)
-    checklist = package.checklist_html(issue["title"], analyzed)
+    checklist = package.checklist_html(issue["title"], analyzed, donor_total)
     z = package.make_zip(args.issue, dist, web, report, checklist, dist / "_check" / "shots")
     (dist / "점검리포트.html").write_text(report, encoding="utf-8")
     log(f"\n완료: {z}")

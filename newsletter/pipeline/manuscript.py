@@ -12,10 +12,13 @@
     # 챕터 제목
     ![사진 설명](사진파일명.jpg)      (선택, 여러 장 가능)
     본문 문단 (빈 줄로 문단 구분)
+    @마음더하기      ← 이 챕터를 '필요 물품' 페이지로 (마음더하기.json 사용)
+    @후원자명단      ← 이 챕터를 후원자 명단 페이지로 (후원자.csv 사용)
 """
 import re
 
 PHOTO_RE = re.compile(r"^!\[(.*?)\]\((.+?)\)$")
+KINDS = {"마음더하기": "wishlist", "후원자명단": "donors"}
 
 
 def parse(text):
@@ -46,6 +49,9 @@ def parse(text):
                 warnings.append(f"첫 챕터 제목('# ') 앞의 글은 무시됩니다: {line[:20]}")
         elif not line:
             flush()
+        elif line.startswith("@") and line[1:].replace(" ", "") in KINDS:
+            flush()
+            cur["kind"] = KINDS[line[1:].replace(" ", "")]
         else:
             pm = PHOTO_RE.match(line)
             if pm:

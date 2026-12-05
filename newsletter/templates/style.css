@@ -125,3 +125,30 @@ body.bookview .stage { height: calc(100dvh - 66px - 72px); display: flex; align-
 .zoom { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.92); display: flex; align-items: center; justify-content: center; padding: 12px; }
 .zoom img { max-width: 100%; max-height: 88vh; object-fit: contain; border-radius: 6px; }
 .zclose { position: absolute; top: 10px; right: 10px; min-height: 48px; padding: 0 18px; border-radius: 999px; border: 0; background: #fff; color: #1d3b63; font-weight: 700; }
+
+/* 마음 더하기 · 후원자 명단 (읽기 화면) */
+.wcard { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; margin: 0 0 12px; }
+.wcard h3, .dcat h3 { margin: 0 0 8px; font-size: 1.05em; color: var(--brand); }
+.chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.chips li { background: var(--brand-soft); color: var(--ink); padding: 2px 12px; border-radius: 999px; font-size: .9em; }
+.wnote { margin: 14px 0 6px; padding: 10px 14px; border-left: 5px solid var(--amber); background: var(--soft); border-radius: 6px; }
+.wcontact { margin: 0 0 10px; font-weight: 700; color: var(--brand); }
+.dsearch { width: 100%; min-height: 52px; font: inherit; padding: 0 14px; border: 2px solid var(--brand); border-radius: 12px; background: var(--panel); color: var(--ink); }
+.dcount { min-height: 1.6em; margin: 6px 0; color: var(--muted); font-size: .85em; }
+.dcat { margin: 0 0 14px; }
+.dcat small { color: var(--muted); font-weight: 400; }
+.names { margin: 0; line-height: 2; }
+.nm { display: inline-block; margin-right: .7em; }
+.nm.hit { background: var(--amber); color: var(--amber-ink); border-radius: 4px; padding: 0 4px; font-weight: 700; }
+.nm[hidden], .dcat[hidden] { display: none; }
+
+/* 책 화면 */
+.support-sheet .page-body { font-size: 3.4cqw; line-height: 1.65; }
+.support-sheet .wgroup, .support-sheet .dblock { margin: 0 0 3cqw; }
+.support-sheet h3 { margin: 0 0 1cqw; font-size: 4cqw; color: #1d3b63; }
+.support-sheet h3 small { color: #6b7480; font-weight: 400; font-size: 3.2cqw; }
+.support-sheet .items { margin: 0; color: #2b3540; }
+.support-sheet .wnote { margin: 2cqw 0 1cqw; padding: 2cqw 3cqw; border-left: 1.2cqw solid #f2b705; background: #f6f1de; border-radius: 1cqw; font-size: 3.3cqw; }
+.support-sheet .wcontact { margin: 1cqw 0; font-weight: 700; color: #1d3b63; font-size: 3.6cqw; }
+.support-sheet .lead { margin: 0 0 3cqw; font-size: 3.6cqw; color: #3d4752; }
+.support-sheet .nm { margin-right: 1.6cqw; }

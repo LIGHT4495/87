@@ -45,15 +45,18 @@ def report_html(issue_title, analyzed, warnings, check, out_dir):
     return _page("점검 리포트", body)
 
 
-def checklist_html(issue_title, analyzed):
+def checklist_html(issue_title, analyzed, donor_total=0):
     rows = "".join(
         f"<tr><td><img class='t' src='{html.escape(a['_thumb'])}'></td><td>{html.escape(a['file'])}</td>"
         f"<td>{html.escape(a.get('_where', ''))}</td><td><span class='box'></span></td><td><span class='box'></span></td><td></td></tr>"
         for a in analyzed if a.get("used"))
+    donors = (f"<h2>후원자 명단 확인</h2><p>명단에 {donor_total}분(곳)이 실려 있습니다. "
+              "<span class='box'></span> 게재 동의 확인 &nbsp; <span class='box'></span> 오탈자·이름 표기 확인 &nbsp; "
+              "<span class='box'></span> 비공개 요청자 제외 확인</p>") if donor_total else ""
     body = f"""<h1>사진 사용 동의 확인표 — {html.escape(issue_title)}</h1>
 <p>얼굴이 식별되는 사진은 당사자(또는 보호자)의 사진 게재 동의를 확인한 뒤 체크해 주세요. 동의가 없는 사진은 원고에서 빼거나 교체합니다.</p>
 <table><tr><th>사진</th><th>파일</th><th>들어간 곳</th><th>얼굴 있음</th><th>동의 확인</th><th>메모</th></tr>{rows}</table>
-<p>확인자: ____________ &nbsp; 확인일: ____________</p>"""
+{donors}<p>확인자: ____________ &nbsp; 확인일: ____________</p>"""
     return _page("사진 동의 확인표", body)
 
 

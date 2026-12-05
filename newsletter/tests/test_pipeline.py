@@ -94,3 +94,36 @@ class CurateTest(unittest.TestCase):
         first = sel["sections"][1]["photos"][0]["file"]
         sel2, _ = curate.curate(items, curate.load_sections(root / "섹션.json"), CFG, ([], [first]))
         self.assertNotIn(first, {p["file"] for s in sel2["sections"] for p in s["photos"]})
+
+
+class SupportTest(unittest.TestCase):
+    def _csv(self, text, enc="utf-8-sig"):
+        d = tempfile.mkdtemp()
+        p = Path(d) / "후원자.csv"
+        p.write_bytes(text.encode(enc))
+        return p
+
+    def test_donors_skip_dedupe_sort(self):
+        from pipeline import support
+        p = self._csv("구분,이름,게재\n법인후원자,다,\n법인후원자,가,\n법인후원자,가,\n법인후원자,나,N\n물품후원,나상사,\n,,\n법인후원자,,\n")
+        d, warn = support.load_donors(p, {"period": "2026년 4분기"})
+        cats = {c["title"]: c["names"] for c in d["categories"]}
+        self.assertEqual(cats["법인후원자"], ["가", "다"])  # 비공개 제외, 중복 제거, 가나다순
+        self.assertEqual(d["skipped"], 1)
+        self.assertEqual(d["total"], 3)
+        self.assertEqual(len(warn), 2)  # 중복 1 + 이름 빈 행 1
+        self.assertIn("2026년 4분기", d["thanks"])
+
+    def test_donors_excel_cp949(self):
+        from pipeline import support
+        p = self._csv("구분,이름\n법인후원자,홍길동\n", enc="cp949")
+        d, _ = support.load_donors(p)
+        self.assertEqual(d["categories"][0]["names"], ["홍길동"])
+
+    def test_wishlist_and_markers(self):
+        from pipeline import manuscript, support
+        w = support.load_wishlist(ROOT / "issues" / "2026-4Q" / "마음더하기.json")
+        self.assertEqual(w["tel"], "0415824495")
+        self.assertTrue(all(g["items"] for g in w["groups"]))
+        _, ch, _ = manuscript.parse("# 마음 더하기\n@마음더하기\n\n# 후원자 명단\n@후원자 명단\n")
+        self.assertEqual([c.get("kind") for c in ch], ["wishlist", "donors"])

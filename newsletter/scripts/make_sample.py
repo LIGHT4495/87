@@ -127,4 +127,21 @@ if "--events" in sys.argv:
 # 슬기로운 자립생활
 사진이 적은 섹션도 어색하지 않은지 확인합니다.
 """, encoding="utf-8")
+    import shutil
+    shutil.copy(ROOT / "issues" / "2026-4Q" / "마음더하기.json", OUT2 / "마음더하기.json")
+    fam = "김이박최정강조윤장임한오서신권황안송류홍"
+    giv = "가나다라마바사아자차카타파하준서민지수현우"
+    rows = ["구분,이름,게재"]
+    import itertools
+    names = [f + g1 + g2 for f in fam for g1, g2 in zip(giv, giv[3:] + giv[:3])][:150]
+    for i, n in enumerate(names):
+        rows.append(f"법인후원자,{n},")
+        if i % 3 == 0:
+            rows.append(f"시설후원자,{n},")
+        if i % 17 == 0:
+            rows.append(f"물품후원,{n}상사,")
+    rows.append("법인후원자,김비공개,N")   # 게재 제외
+    rows.append(f"법인후원자,{names[0]},")   # 중복 행(경고)
+    (OUT2 / "후원자.csv").write_text("\n".join(rows) + "\n", encoding="utf-8")
+    (OUT2 / "원고.md").write_text((OUT2 / "원고.md").read_text(encoding="utf-8") + "\n# 마음 더하기\n@마음더하기\n\n# 후원자 명단\n@후원자명단\n", encoding="utf-8")
     print("행사 폴더형 샘플 생성:", OUT2)

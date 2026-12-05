@@ -8,3 +8,4 @@ __pycache__/
 node_modules/
 issues/*/selection.json
 issues/*/선별수정.txt
+issues/*/후원자.csv
