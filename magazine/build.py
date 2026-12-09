@@ -65,6 +65,7 @@ class Issue:
     subtitle: str = ""
     intro: str = ""
     cover: Photo | None = None
+    cover_pos: str = "center bottom"  # cover.txt 첫 줄에 "72% 30%"처럼 적으면 표지에서 그 지점이 중심이 됨
     photos: list[Photo] = field(default_factory=list)
 
 
@@ -165,6 +166,8 @@ def load_issue(folder: Path) -> Issue:
             photo.title, photo.body = split_title_body(read_text(txt))
         if f.stem.casefold() in ("cover", "표지"):
             issue.cover = photo
+            if re.fullmatch(r"\d{1,3}%\s+\d{1,3}%", photo.title):
+                issue.cover_pos = photo.title
         else:
             issue.photos.append(photo)
     return issue
@@ -316,7 +319,11 @@ def render_spreads(photos: list[Photo]) -> str:
 
 def render_issue(issue: Issue, prev: Issue | None, nxt: Issue | None, cfg: dict) -> str:
     cover_photo = issue.cover or (issue.photos[0] if issue.photos else None)
-    style = f' style="background-image:url(\'{cover_photo.name}.jpg\')"' if cover_photo else ""
+    style = (
+        f' style="background-image:url(\'{cover_photo.name}.jpg\');background-position:{esc(issue.cover_pos)}"'
+        if cover_photo
+        else ""
+    )
     cover = (
         f'<section class="cover"{style}><div class="wrap">'
         f'<h1>{esc(issue.title)}</h1><div class="divider"><span>◆</span></div>'
